@@ -391,3 +391,40 @@ with col_input:
 PD pattern: Jitter >0.006, Shimmer >0.03, HNR <21
 """)
 
+with col_result:
+    st.markdown("### 📋 Classification Result")
+
+    if submitted:
+        # Validation
+        errors = validate_vocal_features(jitter, shimmer, hnr)
+        if errors:
+            for err in errors:
+                st.error(f"❌ {err}")
+            st.stop()
+
+        # Predict
+        X_input = np.array([[jitter, shimmer, hnr]])
+        try:
+            pred = model_pipeline.predict(X_input)[0]
+            proba = model_pipeline.predict_proba(X_input)[0]
+            confidence = proba[pred]
+        except Exception as e:
+            st.error(f"Model inference failed: {e}")
+            st.stop()
+
+        prediction_label = "Parkinson's detected" if pred == 1 else "Healthy Control"
+        pd_prob = proba[1]
+
+        # Display result
+        if pred == 1:
+            st.error(f"### ⚠️ {prediction_label}", icon="🚨")
+        else:
+            st.success(f"### ✅ {prediction_label}", icon="✅")
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("PD Probability", f"{pd_prob:.1%}")
+        c2.metric("Model Confidence", f"{confidence:.1%}")
+        c3.metric("Risk Level", "HIGH" if pd_prob > 0.7 else "MODERATE" if pd_prob > 0.5 else "LOW")
+
+        st.progress(float(pd_prob), text=f"Parkinson's probability: {pd_prob:.1%}")
+
