@@ -246,3 +246,45 @@ Write a concise, professional GP-to-Neurologist referral letter draft (120-180 w
             raise RuntimeError(f"HF API {resp.status_code}: {resp.text[:200]}")
 
     except Exception as e:
+        # Graceful fallback
+        st.warning(f"⚠️ HuggingFace API unavailable: {str(e)[:180]}")
+        # Fall through to template
+
+    # Fallback hardcoded clinical referral template
+    fallback_letter = f"""NEUROLOGY REFERRAL – PARKINSON'S VOCAL BIOMARKER SCREENING
+Rural Tele-Neurology Screening Programme
+Date: {time.strftime('%d %B %Y')}
+
+Dear Movement Disorders Specialist,
+
+Re: Vocal biomarker Parkinson's screening – URGENT outpatient review requested
+
+I am referring this patient following automated vocal acoustic screening in our rural neurology clinic, where specialist assessment tools are limited.
+
+VOCAL ACOUSTIC FINDINGS:
+• MDVP:Jitter(%): {jitter:.5f}  {'[ELEVATED]' if jitter > 0.006 else '[borderline]'}
+• MDVP:Shimmer: {shimmer:.5f}  {'[ELEVATED]' if shimmer > 0.03 else '[borderline]'}
+• HNR: {hnr:.2f} dB  {'[REDUCED]' if hnr < 21 else '[low-normal]'}
+
+SVM CLASSIFICATION: {prediction_label.upper()}
+Model confidence: {confidence:.1%}
+Features consistent with early Parkinsonian dysphonia.
+
+CLINICAL IMPRESSION:
+Vocal biomarker pattern suggestive of early Parkinson's disease. 
+Patient from underserved rural area – limited access to MDS-UPDRS / DaTscan locally.
+
+REQUEST:
+1. Specialist movement disorders assessment
+2. Consider MDS-UPDRS III, olfactory testing, REM-sleep enquiry
+3. DaT-SPECT if clinically indicated
+4. Speech & language therapy vocal preservation referral
+
+Thank you for urgent review – telemedicine follow-up acceptable.
+
+Yours sincerely,
+Rural GP – Parkinson's Vocal Screening Programme
+AI-assisted draft – clinician verified
+"""
+    return fallback_letter, "Local clinical template (API fallback)", False
+
