@@ -148,3 +148,23 @@ def validate_vocal_features(jitter, shimmer, hnr):
 
     return errors
 
+
+def generate_referral_hf(jitter, shimmer, hnr, confidence, prediction_label):
+    """Generate clinical referral letter via HuggingFace Inference API.
+    Falls back to template on API failure.
+    """
+    hf_api_key = os.getenv("HF_API_KEY") or os.getenv("HF_TOKEN")
+    
+    # Build clinical prompt
+    prompt_context = f"""You are a clinical documentation assistant for rural neurology screening.
+
+Patient vocal biomarker screening results:
+- MDVP:Jitter(%): {jitter:.5f} (ref healthy <0.004)
+- MDVP:Shimmer: {shimmer:.5f} (ref healthy <0.025)
+- HNR (Harmonics-to-Noise Ratio): {hnr:.2f} dB (ref healthy >24)
+- SVM Parkinson screening model: {prediction_label}
+- Model confidence: {confidence:.1%}
+
+Write a concise, professional GP-to-Neurologist referral letter draft (120-180 words). Include vocal findings, PD risk interpretation, and recommend specialist movement disorders follow-up. Professional, UK clinical tone."""
+
+    # Try modern huggingface_hub InferenceClient first
