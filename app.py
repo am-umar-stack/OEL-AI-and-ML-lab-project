@@ -96,3 +96,35 @@ def train_parkinsons_svm():
         X, y, test_size=0.2, random_state=42, stratify=y
     )
 
+    # SVM Pipeline with StandardScaler - probability=True for confidence scores
+    pipeline = Pipeline([
+        ('scaler', StandardScaler()),
+        ('svm', SVC(
+            kernel='rbf',
+            C=1.0,
+            gamma='scale',
+            probability=True,
+            class_weight='balanced',
+            random_state=42
+        ))
+    ])
+
+    pipeline.fit(X_train, y_train)
+
+    # Evaluation
+    y_pred = pipeline.predict(X_test)
+    y_proba = pipeline.predict_proba(X_test)
+    acc = accuracy_score(y_test, y_pred)
+
+    metrics = {
+        "accuracy": acc,
+        "test_size": len(y_test),
+        "classification_report": classification_report(y_test, y_pred, target_names=["Healthy", "Parkinson's"], output_dict=True),
+        "confusion_matrix": confusion_matrix(y_test, y_pred).tolist(),
+        "feature_means": X.mean().to_dict(),
+        "feature_stds": X.std().to_dict()
+    }
+
+    return pipeline, metrics, df
+
+
