@@ -442,3 +442,24 @@ with col_result:
             }, index=VOCAL_FEATURES)
             st.dataframe(comp_df.round(4), use_container_width=True)
 
+        st.markdown("---")
+        st.markdown("### ✉️ Clinical Referral Draft")
+
+        if pred == 1:
+            with st.spinner("Generating GP referral via HuggingFace..."):
+                referral_text, source, api_success = generate_referral_hf(
+                    jitter, shimmer, hnr, confidence, prediction_label
+                )
+            if api_success:
+                st.success(f"Generated via {source}")
+            else:
+                st.info(f"Using {source}")
+            st.text_area("Referral letter – edit before sending", value=referral_text, height=420, key="referral_box")
+            st.download_button("📥 Download referral (.txt)", referral_text, file_name=f"PD_referral_{int(time.time())}.txt", mime="text/plain")
+            st.caption("⚕️ AI-assisted draft – requires clinician review and signature. Not a diagnosis.")
+        else:
+            st.info("No referral generated – screening negative.\n\nIf clinical suspicion remains high, advise 6-month vocal re-screen and neurology telephone advice.", icon="ℹ️")
+            st.text_area("Optional monitoring note", 
+                value=f"Vocal Parkinson's screen NEGATIVE.\nJitter: {jitter:.5f}, Shimmer: {shimmer:.5f}, HNR: {hnr:.2f} dB\nPD probability: {pd_prob:.1%}\nAdvise routine follow-up, re-screen PRN.", 
+                height=150)
+
