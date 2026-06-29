@@ -359,3 +359,35 @@ with col_input:
         )
         st.caption(f"Healthy median: {FEATURE_RANGES['HNR']['healthy_median']} • PD median: {FEATURE_RANGES['HNR']['pd_median']}")
 
+        col_a, col_b = st.columns(2)
+        with col_a:
+            submitted = st.form_submit_button("🔍 Classify", use_container_width=True, type="primary")
+        with col_b:
+            load_example_pd = st.form_submit_button("PD Example", use_container_width=True)
+            load_example_hc = st.form_submit_button("Healthy Example", use_container_width=True)
+
+    # Example loaders – override via session state rerun trick
+    if load_example_pd:
+        st.session_state['j_demo'] = 0.00622
+        st.session_state['s_demo'] = 0.03418
+        st.session_state['h_demo'] = 20.66
+        st.info("PD example loaded – press Classify: Jitter 0.00622, Shimmer 0.034, HNR 20.66")
+        jitter, shimmer, hnr = 0.00622, 0.03418, 20.66
+        submitted = True
+    if load_example_hc:
+        st.session_state['j_demo'] = 0.00226
+        st.session_state['s_demo'] = 0.01137
+        st.session_state['h_demo'] = 29.17
+        st.info("Healthy control example loaded – press Classify: Jitter 0.00226, Shimmer 0.011, HNR 29.17")
+        jitter, shimmer, hnr = 0.00226, 0.01137, 29.17
+        submitted = True
+
+    st.markdown("---")
+    st.markdown("**Clinical interpretation guide**")
+    st.markdown("""
+- **Jitter ↑** : vocal fold instability
+- **Shimmer ↑** : amplitude tremor
+- **HNR ↓** : increased breathiness / noise
+PD pattern: Jitter >0.006, Shimmer >0.03, HNR <21
+""")
+
