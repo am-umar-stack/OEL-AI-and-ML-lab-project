@@ -428,3 +428,17 @@ with col_result:
 
         st.progress(float(pd_prob), text=f"Parkinson's probability: {pd_prob:.1%}")
 
+        # Feature comparison
+        with st.expander("🔬 Biomarker vs population norms", expanded=True):
+            comp_df = pd.DataFrame({
+                "Input": [jitter, shimmer, hnr],
+                "Healthy median": [0.0033, 0.017, 25.2],
+                "PD median": [0.0062, 0.034, 20.7],
+                "Z-score": [
+                    (jitter - metrics['feature_means']["MDVP:Jitter(%)"]) / metrics['feature_stds']["MDVP:Jitter(%)"],
+                    (shimmer - metrics['feature_means']["MDVP:Shimmer"]) / metrics['feature_stds']["MDVP:Shimmer"],
+                    (hnr - metrics['feature_means']["HNR"]) / metrics['feature_stds']["HNR"],
+                ]
+            }, index=VOCAL_FEATURES)
+            st.dataframe(comp_df.round(4), use_container_width=True)
+
