@@ -288,3 +288,33 @@ AI-assisted draft – clinician verified
 """
     return fallback_letter, "Local clinical template (API fallback)", False
 
+
+# --- Streamlit UI ---
+st.title("🧠 Parkinson's Vocal Biomarker Screening")
+st.subheader("Rural Neurology Clinic – SVM + Generative AI Referral")
+st.caption("Early PD detection for underserved populations using jitter, shimmer & HNR")
+
+# Load model
+with st.spinner("Loading SVM vocal model..."):
+    model_pipeline, metrics, df_full = train_parkinsons_svm()
+
+# Sidebar: Model info
+with st.sidebar:
+    st.header("📊 Model Performance")
+    st.metric("Test Accuracy", f"{metrics['accuracy']:.1%}")
+    st.metric("Test samples", metrics['test_size'])
+    st.markdown("---")
+    st.markdown("**SVM Configuration**")
+    st.code("SVC(kernel='rbf',\n C=1.0,\n probability=True,\n class_weight='balanced')", language="python")
+    st.markdown("---")
+    st.markdown("**Vocal features (n=3)**")
+    for f in VOCAL_FEATURES:
+        st.write(f"• `{f}`")
+    with st.expander("Confusion Matrix"):
+        cm = metrics["confusion_matrix"]
+        st.write(pd.DataFrame(cm, index=["True Healthy","True PD"], columns=["Pred Healthy","Pred PD"]))
+    with st.expander("Dataset stats"):
+        st.write(f"Recordings: {len(df_full)}")
+        st.write(f"PD: {(df_full['status']==1).sum()}  |  Healthy: {(df_full['status']==0).sum()}")
+        st.dataframe(df_full[VOCAL_FEATURES + ['status']].describe().T.round(4))
+
