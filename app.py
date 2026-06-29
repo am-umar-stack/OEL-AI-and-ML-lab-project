@@ -318,3 +318,44 @@ with st.sidebar:
         st.write(f"PD: {(df_full['status']==1).sum()}  |  Healthy: {(df_full['status']==0).sum()}")
         st.dataframe(df_full[VOCAL_FEATURES + ['status']].describe().T.round(4))
 
+# Main input panel
+col_input, col_result = st.columns([1.1, 1.4], gap="large")
+
+with col_input:
+    st.markdown("### 🎙️ Enter Vocal Biomarkers")
+    st.caption("From sustained /a/ phonation – Praat / MDVP extraction")
+
+    with st.form("vocal_form", clear_on_submit=False):
+        jitter = st.number_input(
+            "MDVP:Jitter (%)",
+            min_value=FEATURE_RANGES["MDVP:Jitter(%)"]["min"],
+            max_value=FEATURE_RANGES["MDVP:Jitter(%)"]["max"],
+            value=FEATURE_RANGES["MDVP:Jitter(%)"]["default"],
+            step=0.0001,
+            format="%.5f",
+            help=FEATURE_RANGES["MDVP:Jitter(%)"]["help"]
+        )
+        st.caption(f"Healthy median: {FEATURE_RANGES['MDVP:Jitter(%)']['healthy_median']} • PD median: {FEATURE_RANGES['MDVP:Jitter(%)']['pd_median']}")
+
+        shimmer = st.number_input(
+            "MDVP:Shimmer",
+            min_value=FEATURE_RANGES["MDVP:Shimmer"]["min"],
+            max_value=FEATURE_RANGES["MDVP:Shimmer"]["max"],
+            value=FEATURE_RANGES["MDVP:Shimmer"]["default"],
+            step=0.001,
+            format="%.5f",
+            help=FEATURE_RANGES["MDVP:Shimmer"]["help"]
+        )
+        st.caption(f"Healthy median: {FEATURE_RANGES['MDVP:Shimmer']['healthy_median']} • PD median: {FEATURE_RANGES['MDVP:Shimmer']['pd_median']}")
+
+        hnr = st.number_input(
+            "HNR (dB)",
+            min_value=FEATURE_RANGES["HNR"]["min"],
+            max_value=FEATURE_RANGES["HNR"]["max"],
+            value=FEATURE_RANGES["HNR"]["default"],
+            step=0.1,
+            format="%.2f",
+            help=FEATURE_RANGES["HNR"]["help"]
+        )
+        st.caption(f"Healthy median: {FEATURE_RANGES['HNR']['healthy_median']} • PD median: {FEATURE_RANGES['HNR']['pd_median']}")
+
