@@ -205,3 +205,44 @@ Write a concise, professional GP-to-Neurologist referral letter draft (120-180 w
         except Exception:
             pass
 
+        # Attempt 2: Legacy text_generation API
+        try:
+            from huggingface_hub import InferenceClient as LegacyClient
+            client = LegacyClient(token=hf_api_key)
+            response = client.text_generation(
+                prompt=f"<s>[INST] {prompt_context} [/INST]",
+                model="mistralai/Mistral-7B-Instruct-v0.2",
+                max_new_tokens=300,
+                temperature=0.3
+            )
+            if response and len(response.strip()) > 40:
+                return response.strip(), "HF text_generation", True
+        except Exception:
+            pass
+
+        # Attempt 3: Direct REST API
+        api_url = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2"
+        headers = {"Authorization": f"Bearer {hf_api_key}", "Content-Type": "application/json"}
+        payload = {
+            "inputs": f"[INST] {prompt_context} [/INST]",
+            "parameters": {
+                "max_new_tokens": 280,
+                "temperature": 0.3,
+                "return_full_text": False
+            },
+            "options": {"wait_for_model": True, "use_cache": False}
+        }
+        resp = requests.post(api_url, headers=headers, json=payload, timeout=45)
+        if resp.status_code == 200:
+            data = resp.json()
+            if isinstance(data, list) and len(data) > 0 and "generated_text" in data[0]:
+                gen_text = data[0]["generated_text"].strip()
+                if gen_text:
+                    return gen_text, "HF REST API", True
+            # some models return dict
+            if isinstance(data, dict) and "generated_text" in data:
+                return data["generated_text"].strip(), "HF REST API", True
+        else:
+            raise RuntimeError(f"HF API {resp.status_code}: {resp.text[:200]}")
+
+    except Exception as e:
