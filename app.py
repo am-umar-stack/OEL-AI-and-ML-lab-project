@@ -128,3 +128,23 @@ def train_parkinsons_svm():
     return pipeline, metrics, df
 
 
+def validate_vocal_features(jitter, shimmer, hnr):
+    """Validate input vocal features - handle missing/invalid values"""
+    errors = []
+    if jitter is None or np.isnan(jitter):
+        errors.append("Jitter is missing")
+    elif not (0 <= jitter <= 0.1):
+        errors.append(f"Jitter {jitter} out of plausible clinical range (0-0.1)")
+    
+    if shimmer is None or np.isnan(shimmer):
+        errors.append("Shimmer is missing")
+    elif not (0 <= shimmer <= 0.5):
+        errors.append(f"Shimmer {shimmer} out of plausible clinical range (0-0.5)")
+    
+    if hnr is None or np.isnan(hnr):
+        errors.append("HNR is missing")
+    elif not (0 <= hnr <= 40):
+        errors.append(f"HNR {hnr} out of plausible clinical range (0-40 dB)")
+
+    return errors
+
