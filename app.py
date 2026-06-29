@@ -168,3 +168,40 @@ Patient vocal biomarker screening results:
 Write a concise, professional GP-to-Neurologist referral letter draft (120-180 words). Include vocal findings, PD risk interpretation, and recommend specialist movement disorders follow-up. Professional, UK clinical tone."""
 
     # Try modern huggingface_hub InferenceClient first
+    try:
+        if not hf_api_key:
+            raise ValueError("HF_API_KEY not found in .env")
+        
+        # Attempt 1: New InferenceClient with providers
+        try:
+            from huggingface_hub import InferenceClient
+            client = InferenceClient(
+                provider="hf-inference",
+                api_key=hf_api_key,
+                timeout=30
+            )
+            # Try a few reliable models in order
+            models_to_try = [
+                "mistralai/Mistral-7B-Instruct-v0.3",
+                "HuggingFaceH4/zephyr-7b-beta",
+                "mistralai/Mistral-7B-Instruct-v0.2"
+            ]
+            for model_id in models_to_try:
+                try:
+                    completion = client.chat.completions.create(
+                        model=model_id,
+                        messages=[
+                            {"role": "system", "content": "You are a clinical neurology documentation assistant. Write concise, professional referral letters."},
+                            {"role": "user", "content": prompt_context}
+                        ],
+                        max_tokens=350,
+                        temperature=0.4
+                    )
+                    text = completion.choices[0].message.content
+                    if text and len(text.strip()) > 50:
+                        return text.strip(), f"HF Inference: {model_id}", True
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
