@@ -463,3 +463,17 @@ with col_result:
                 value=f"Vocal Parkinson's screen NEGATIVE.\nJitter: {jitter:.5f}, Shimmer: {shimmer:.5f}, HNR: {hnr:.2f} dB\nPD probability: {pd_prob:.1%}\nAdvise routine follow-up, re-screen PRN.", 
                 height=150)
 
+    else:
+        st.info("👈 Enter vocal biomarkers and click **Classify** to begin.\n\nUse **PD Example** / **Healthy Example** buttons for quick testing.", icon="🎤")
+        st.image("https://dummyimage.com/700x260/eef2f7/334155&text=Vocal+Biomarker+SVM+%7C+Jitter+%E2%80%A2+Shimmer+%E2%80%A2+HNR", use_container_width=True)
+
+# Footer
+st.markdown("---")
+st.markdown("""
+<div style='text-align:center; color:#64748b; font-size:0.9em'>
+<b>Parkinson's Vocal Screening v1.0</b> – Rural Neurology AI Lab<br>
+SVM (RBF, probability=True) • StandardScaler • HuggingFace Mistral / Zephyr<br>
+For research / screening support only – not a diagnostic device. Requires specialist confirmation.<br>
+Dataset: Little et al., IEEE T-BME 2008 • UCI / Kaggle Parkinsons Data Set
+</div>
+""", unsafe_allow_html=True)
