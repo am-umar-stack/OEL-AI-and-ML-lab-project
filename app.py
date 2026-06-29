@@ -71,3 +71,28 @@ FEATURE_RANGES = {
     "HNR": {"min": 8.0, "max": 34.0, "default": 21.5, "healthy_median": 25.2, "pd_median": 20.7, "help": "Harmonics-to-noise ratio – PD typically <21 dB"}
 }
 
+@st.cache_resource
+def train_parkinsons_svm():
+    """Train SVM classifier on Parkinson's vocal biomarkers.
+    Cached with @st.cache_resource to prevent retraining on each interaction.
+    """
+    try:
+        df = pd.read_csv(DATASET_PATH)
+    except FileNotFoundError:
+        st.error(f"❌ Dataset not found at `{DATASET_PATH}`. Please download the Parkinson's Disease dataset from Kaggle: https://www.kaggle.com/datasets/vikasukani/parkinsons-disease-data-set and place `parkinsons.csv` in the app directory.")
+        st.stop()
+    
+    # Validate required columns
+    missing = [c for c in VOCAL_FEATURES + [TARGET_COL] if c not in df.columns]
+    if missing:
+        st.error(f"Dataset missing required columns: {missing}\n\nFound columns: {list(df.columns)}")
+        st.stop()
+
+    X = df[VOCAL_FEATURES]
+    y = df[TARGET_COL]
+
+    # Train/test split stratified
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
